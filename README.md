@@ -17,14 +17,9 @@ A FastAPI-based REST API for detecting anomalies in row count data using Isolati
    pip install -r requirements.txt
    ```
 
-2. **Train the Model** (if not already done):
+2. **Start the API Server**:
    ```bash
-   python demo_training.py
-   ```
-
-3. **Start the API Server**:
-   ```bash
-   python api.py
+   python main.py
    ```
    
    Or using uvicorn directly:
