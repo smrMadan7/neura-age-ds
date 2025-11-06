@@ -1,18 +1,27 @@
 # Multi-Model Anomaly Detection System
 
-A comprehensive anomaly detection system using Isolation Forest models to detect three types of anomalies:
+A comprehensive anomaly detection system using Isolation Forest models to detect multiple types of anomalies:
 
+## Data-Level Anomalies
 1. **Threshold Breach**: Record count anomalies (spikes/drops in volume)
 2. **Out-of-Range Values**: Sensor value anomalies (values outside expected ranges)
 3. **Null Values Spike**: Data quality anomalies (unusual increases in null/missing values)
 
+## Query-Level Anomalies
+4. **Schema Drift**: Queries using unexpected schema versions
+5. **Empty Result**: Queries returning no data when they should
+6. **Heavy Scan**: Queries scanning excessive amounts of data
+7. **Latency Spike**: Queries with unusually high execution times
+8. **Query Failure**: Queries that fail with error codes
+
 ## 🎯 Features
 
-- **Three Specialized Models**: Each trained for specific anomaly types
+- **Eight Specialized Models**: Each trained for specific anomaly types
 - **REST API**: FastAPI-based production-ready API
 - **Batch Processing**: Handle single predictions or batch CSV files
 - **Model Evaluation**: Comprehensive metrics (Accuracy, Precision, Recall, F1, ROC-AUC)
 - **Interactive Docs**: Auto-generated Swagger UI documentation
+- **Query Performance Monitoring**: Real-time SQL query anomaly detection
 
 ## 📋 Prerequisites
 
@@ -29,10 +38,14 @@ pip install -r requirements.txt
 
 ### 2. Train Models
 
-Train all three models on your datasets:
+Train all models on your datasets:
 
 ```bash
+# Train data-level anomaly models
 python train_models.py
+
+# Train query-level anomaly models
+python train_query_anomaly_models.py
 ```
 
 This will:
@@ -49,6 +62,16 @@ models/
   ├── outofrange_values_scaler.pkl
   ├── null_spike_model.pkl
   ├── null_spike_scaler.pkl
+  ├── schema_drift_model.pkl
+  ├── schema_drift_scaler.pkl
+  ├── empty_result_model.pkl
+  ├── empty_result_scaler.pkl
+  ├── heavy_scan_model.pkl
+  ├── heavy_scan_scaler.pkl
+  ├── latency_spike_model.pkl
+  ├── latency_spike_scaler.pkl
+  ├── query_failure_model.pkl
+  ├── query_failure_scaler.pkl
   └── model_metadata.pkl
 ```
 
@@ -185,6 +208,87 @@ POST /predict/null-spike
   "avg_null_rate": 0.038,
   "delta_null_rate": -0.0015
 }
+```
+
+## 🔍 Query-Level Anomaly Detection
+
+#### 4. Schema Drift Detection
+
+**Single Prediction:**
+```bash
+POST /predict/schema-drift
+```
+
+**Request Body:**
+```json
+{
+  "execution_time_sec": 35.5,
+  "rows_returned": 8500,
+  "rows_scanned": 450000,
+  "io_bytes": 12000000,
+  "cpu_time_ms": 8500,
+  "scan_efficiency": 0.019,
+  "io_per_row": 1411.76,
+  "cpu_per_row": 1.0,
+  "rows_vs_expected_ratio": 0.85,
+  "partition_usage_pct": 75.5,
+  "query_type_encoded": 1,
+  "user_type_encoded": 2,
+  "hour_of_day": 14,
+  "day_of_week": 2,
+  "schema_version_encoded": 1,
+  "is_success": 1
+}
+```
+
+#### 5. Empty Result Detection
+
+**Single Prediction:**
+```bash
+POST /predict/empty-result
+```
+
+**Request Body:**
+```json
+{
+  "execution_time_sec": 45.2,
+  "rows_returned": 0,
+  "rows_scanned": 750000,
+  "io_bytes": 18000000,
+  "cpu_time_ms": 12000,
+  "scan_efficiency": 0.0,
+  "io_per_row": 0.0,
+  "cpu_per_row": 0.0,
+  "rows_vs_expected_ratio": 0.0,
+  "partition_usage_pct": 85.0,
+  "query_type_encoded": 1,
+  "user_type_encoded": 0,
+  "hour_of_day": 10,
+  "day_of_week": 1,
+  "is_success": 1,
+  "has_error": 0
+}
+```
+
+#### 6. Heavy Scan Detection
+
+**Single Prediction:**
+```bash
+POST /predict/heavy-scan
+```
+
+#### 7. Latency Spike Detection
+
+**Single Prediction:**
+```bash
+POST /predict/latency-spike
+```
+
+#### 8. Query Failure Detection
+
+**Single Prediction:**
+```bash
+POST /predict/query-failure
 ```
 
 #### Model Information
